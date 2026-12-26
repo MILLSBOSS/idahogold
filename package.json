@@ -1,0 +1,1 @@
+{"name":"idaho-gold-finder","version":"1.0.0","private":true,"description":"Idaho gold panning spots checked against live BLM mining claims","scripts":{"sync":"npx cap sync ios"},"dependencies":{"@capacitor/core":"^8.6.3","@capacitor/geolocation":"^8.0.0","@capacitor/ios":"^8.6.3"},"devDependencies":{"@capacitor/cli":"^8.6.3"}}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Idaho Gold Finder</title>
+<meta name="description" content="Idaho gold panning spots checked against live BLM mining claims.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Idaho Gold">
+<meta name="theme-color" content="#e9efec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a1a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="views">
+  <section id="v-best" class="view"></section>
+  <section id="v-open" class="view"></section>
+  <section id="v-map" class="view mapview">
+    <div id="map"></div>
+    <div id="mapmsg" role="status"></div>
+    <div class="mapbtns">
+      <button id="b-layers" aria-label="Map layers"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5zM3 12.5l9 4.7 9-4.7M3 16.7l9 4.7 9-4.7"/></svg></button>
+      <button id="b-loc" aria-label="Show my location"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.5 3L13.500 21z"/></svg></button>
+    </div>
+    <div id="layers" hidden></div>
+    <button id="b-check" class="primary">Am I on a claim?</button>
+  </section>
+  <section id="v-saved" class="view"></section>
+  <section id="v-rules" class="view"></section>
+</main>
+<nav id="tabs" aria-label="Main">
+  <button data-t="best"><svg viewBox="0 0 24 24"><path d="M3 10h18l-3.200 7.200a2 2 0 0 1-1.800 1.300H8a2 2 0 0 1-1.800-1.300z"/><path d="M8.500 6.500h.01M12.500 4.500h.01M15.500 7h.01" stroke-width="3"/></svg>Best Spots</button>
+  <button data-t="open"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>Unclaimed</button>
+  <button data-t="map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>Map</button>
+  <button data-t="saved"><svg viewBox="0 0 24 24"><path d="M6 3.500h12V21l-6-4.500L6 21z"/></svg>Saved</button>
+  <button data-t="rules"><svg viewBox="0 0 24 24"><path d="M5 3.500h14v17H5zM8.500 8h7M8.500 12h7M8.500 16h4"/></svg>Rules</button>
+</nav>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status"></div>
+<script src="lib/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="blm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
