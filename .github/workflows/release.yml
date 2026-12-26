@@ -80,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: v1.0.${{ github.run_number }}
+          TAG: v1.1.${{ github.run_number }}
         run: |
           gh release create "$TAG" IdahoGold-All-In-One.zip IdahoGold.ipa IdahoGold.apk \
             --repo "$REPO" --latest --target "$GITHUB_SHA" \
