@@ -1,0 +1,88 @@
+# Builds both phone apps and an all-in-one zip, and posts them on the Releases page:
+#   IdahoGold.ipa  (iPhone and iPad, unsigned - install with Sideloadly or AltStore)
+#   IdahoGold.apk  (Android)
+# Runs automatically when the app changes, or from Actions > "Build app files" > Run workflow.
+name: Build app files
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'ios/**', 'android/**', 'bundle/**', 'capacitor.config.json', 'package.json', 'package-lock.json', '.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package .ipa
+        run: |
+          mkdir -p "$RUNNER_TEMP/pkg/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/pkg/Payload/"
+          cd "$RUNNER_TEMP/pkg" && zip -qry "$GITHUB_WORKSPACE/IdahoGold.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: IdahoGold.ipa
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap sync android
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk IdahoGold.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: IdahoGold.apk
+  release:
+    needs: [ios, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Make all-in-one folder
+        run: |
+          B="IdahoGold"
+          mkdir -p "$B/iPhone App" "$B/Android App" "$B/App Source Code"
+          cp "src/bundle/START HERE - README.txt" "$B/"
+          cp IdahoGold.ipa "$B/iPhone App/"
+          cp IdahoGold.apk "$B/Android App/"
+          (cd src && git archive --format=tar HEAD -- . ':!bundle') | tar -x -C "$B/App Source Code"
+          zip -qr IdahoGold-All-In-One.zip "$B"
+          ls -la IdahoGold-All-In-One.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: v1.0.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" IdahoGold-All-In-One.zip IdahoGold.ipa IdahoGold.apk \
+            --repo "$REPO" --latest --target "$GITHUB_SHA" \
+            --title "Idaho Gold $TAG" \
+            --notes "IdahoGold-All-In-One.zip has everything (iPhone and Android apps, source code, instructions). iPhone: IdahoGold.ipa (install with Sideloadly or AltStore, see README). Android: IdahoGold.apk (tap to install)."

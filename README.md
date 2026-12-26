@@ -1,6 +1,6 @@
 # Idaho Gold Finder
 
-An iPhone app that shows where gold has been found in Idaho and checks every spot against live BLM mining claims.
+A free app for iPhone, iPad and Android that shows where gold has been found in Idaho and checks every spot against live BLM mining claims.
 
 - **Best Spots:** 21 historic placer gold areas, with claimed and unclaimed counts
 - **Unclaimed:** gold spots on BLM and National Forest land with no claim on file
@@ -8,21 +8,75 @@ An iPhone app that shows where gold has been found in Idaho and checks every spo
 - **Saved:** spots kept with their maps for use without signal
 - **Rules:** Idaho panning basics and who to call
 
-## Put it on your iPhone
+---
 
-### Home Screen version (free, never expires)
+## 📦 Everything in one download
 
-1. In this repository, open **Settings > Pages**. Under **Branch**, pick `main` and `/docs`, then **Save**.
-2. After a minute or two, open the address shown there in **Safari**.
-3. Tap **Share**, then **Add to Home Screen**.
+**[IdahoGold-All-In-One.zip](../../releases/latest/download/IdahoGold-All-In-One.zip)** contains the iPhone and Android app files, the source code, and a "START HERE" guide.
 
-### Install file (.ipa)
+## 📱 Use it on iPhone (free, no App Store)
 
-1. Download `IdahoGold.ipa` from **Releases**.
-2. Install it with **Sideloadly** on a computer, using your own Apple ID.
-3. On the iPhone, trust your Apple ID in **Settings > General > VPN & Device Management**.
+1. Open **https://millsboss.github.io/idahogold/** in **Safari**.
+2. Tap the **Share** button (square with an arrow).
+3. Tap **Add to Home Screen**, then **Add**.
 
-With a free Apple ID the app has to be signed again every 7 days.
+"Idaho Gold" gets its own icon and opens full screen. Save spots before a trip to use them without signal.
+
+*First time only, for the repo owner:* turn the website on in **Settings → Pages**. Under **Branch**, pick `main` and `/docs`, then **Save**.
+
+## 📱 Use it on Android (free, nothing to download)
+
+1. Open **https://millsboss.github.io/idahogold/** in **Chrome**.
+2. Tap **Install app** at the top of the app, or tap **⋮** (top right) → **Add to Home screen** / **Install app**.
+
+**Using Firefox?** Open the same link, tap **⋮** → **Install**.
+
+## ⬇️ App files: iPhone (.ipa) and Android (.apk)
+
+Every change to the app automatically builds both files and posts them on the **[Releases](../../releases/latest)** page:
+
+- **iPhone and iPad:** [IdahoGold.ipa](../../releases/latest/download/IdahoGold.ipa)
+- **Android:** [IdahoGold.apk](../../releases/latest/download/IdahoGold.apk)
+
+### Install the .ipa on iPhone (free)
+
+Apple only runs apps signed with an Apple ID. **Sideloadly** (sideloadly.io, for Windows or Mac) signs the app with your own free Apple ID and installs it:
+
+1. Install **Sideloadly** and **iTunes** (Windows: the version from apple.com, not the Microsoft Store one).
+2. Plug your iPhone into the computer with a cable and tap **Trust** on the phone.
+3. Drag `IdahoGold.ipa` into Sideloadly, enter your Apple ID, and click **Start**.
+4. On the iPhone, go to **Settings → General → VPN & Device Management**, tap your Apple ID, and tap **Trust**.
+5. On iOS 16 or newer, also turn on **Settings → Privacy & Security → Developer Mode** and restart when asked.
+
+With a free Apple ID, the app has to be re-signed every **7 days**. Run Sideloadly again (it can do this automatically over Wi-Fi). **AltStore** (altstore.io) works the same way.
+With a paid developer account ($99/year), use the TestFlight route below instead, which has no 7-day limit.
+
+### Install the .apk on Android
+
+Download it on the phone, tap it, allow "install unknown apps" if asked, then tap **Install**.
+If a newer .apk won't install over the old one, remove the old app first. That also clears its saved spots.
+
+## 🍎 App Store / TestFlight version (no Mac needed)
+
+The workflow **iPhone app to TestFlight** builds the iPhone app on GitHub's Macs and uploads it with Apple's App Store Connect API.
+
+One-time setup:
+
+1. Join the **Apple Developer Program** ($99/year) at developer.apple.com.
+2. In **App Store Connect → Apps → +**, create a new app with Bundle ID **com.millsboss.idahogold**.
+   Register the ID under Certificates, IDs & Profiles → Identifiers if it isn't offered.
+3. In **App Store Connect → Users and Access → Integrations → App Store Connect API**, create a key with **Admin** access.
+   Note the **Key ID** and **Issuer ID**, and download the `.p8` file. You can download it only once.
+4. Find your **Team ID** at developer.apple.com → Account → Membership.
+5. In this repo, go to **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `APPLE_TEAM_ID`: your Team ID
+   - `ASC_KEY_ID`: the Key ID
+   - `ASC_ISSUER_ID`: the Issuer ID
+   - `ASC_KEY_P8`: open the `.p8` file in a text editor and paste all of it
+6. Go to **Actions → iPhone app to TestFlight → Run workflow**.
+
+After about 15–30 minutes the build appears in **TestFlight** in App Store Connect.
+Install Apple's **TestFlight** app on your iPhone to use it, or submit it for App Store review from App Store Connect.
 
 ## How it stays current
 
@@ -46,3 +100,15 @@ BLM's own count is compared with what arrived. If they don't match, the spot is 
 - Posted stakes and notices on the ground win over the map.
 
 Not made or endorsed by any government agency. Map code: [Leaflet](https://leafletjs.com) (BSD-2-Clause).
+
+## Project layout
+
+| Folder | What it is |
+|---|---|
+| `docs/` | The app itself (also the website served by GitHub Pages) |
+| `ios/`, `android/` | Native app projects (Capacitor) |
+| `assets/` | Icon and splash screen artwork |
+| `bundle/` | The guide that goes in the all-in-one zip |
+
+To change the app, edit the files in `docs/`, then commit.
+To build locally, run `npm install && npx cap sync`, then `npx cap open ios` or `npx cap open android`.

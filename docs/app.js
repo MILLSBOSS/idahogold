@@ -6,6 +6,13 @@ const SITES=window.SITES,AREAS=window.AREAS,byId=new Map(SITES.map(s=>[s.i,s])),
 const WHY={private:'Private land',wild:'Wilderness',other:'State or other land',nra:'Recreation area rules',river:'Closed river',withdrawn:'Withdrawn land',nca:'Conservation area',dry:'No stream close by'};
 const OWN={USFS:'National Forest',BLM:'BLM land'};
 const S={tab:'best',county:'',sort:'gold',status:new Map(),checked:0,fails:0,done:0,total:0,loading:false,newest:ls.get('newest',null),me:null};
+const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const geo=isNative?window.Capacitor.registerPlugin('Geolocation'):null;
+const isAndroid=/android/i.test(navigator.userAgent),isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/mac/i.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let deferred=null;
+const steps=()=>deferred?'<button class="inst" data-a="install">Install app</button>':isAndroid?(/firefox/i.test(navigator.userAgent)?'Tap the menu, then <b>Install</b>.':'In Chrome, tap the menu at the top right, then <b>Add to Home screen</b> or <b>Install app</b>.'):isIOS?'In Safari, tap the Share button, then <b>Add to Home Screen</b>.':'Open this page on your phone, in Safari on iPhone or Chrome on Android, to add it to your Home Screen.';
+const instHTML=()=>isNative||standalone()||ls.get('noinst',false)?'':`<div class="instbox"><div><b>Put Idaho Gold on your Home Screen</b><p>${steps()}</p></div><button class="link" data-a="noinst">Not now</button></div>`;
 const mi=m=>m/1609.34,dist=(a,b,c,d)=>Math.hypot((a-c)*110574,(b-d)*111320*Math.cos(a*Math.PI/180));
 const away=s=>S.me?mi(dist(S.me.la,S.me.lo,s.a,s.o)):null;
 const miles=n=>n<10?n.toFixed(1)+' mi':Math.round(n)+' mi';
@@ -47,7 +54,7 @@ function row(s){const a=away(s);return `<button class="row" data-site="${s.i}"><
 function areaStats(a){const m=SITES.filter(s=>s.z===a.id),p=m.filter(s=>!s.r),k=p.filter(s=>S.status.has(s.i)&&!S.status.get(s.i).old);
   return {m,p,known:k.length,open:k.filter(s=>S.status.get(s.i).s!=='claimed').length,cl:k.filter(s=>S.status.get(s.i).s==='claimed').length}}
 function vBest(){
-  $('#v-best').innerHTML=`<header><h1>Best Spots</h1><p>Idaho's proven placer gold country</p></header><div class="barslot">${barHTML()}</div>
+  $('#v-best').innerHTML=`<header><h1>Best Spots</h1><p>Idaho's proven placer gold country</p></header>${instHTML()}<div class="barslot">${barHTML()}</div>
   <div class="cards">${AREAS.map(a=>{const x=areaStats(a),d=S.me?mi(dist(S.me.la,S.me.lo,a.a,a.o)):null;return `<button class="card" data-area="${a.id}"><h2>${esc(a.n)}</h2><p class="sub">${esc(a.c)} County${d!=null?' · '+miles(d):''}${a.f?' · '+esc(a.f):''}</p><p>${esc(a.t)}</p>${split(x)}</button>`}).join('')}</div>
   <p class="foot">Spots come from U.S. Geological Survey placer gold records. Distances are straight-line.</p>`}
 function split(x){const rest=x.m.length-x.open-x.cl;const w=n=>n?`style="flex:${n}"`:'hidden';
@@ -80,7 +87,7 @@ function vRules(){$('#v-rules').innerHTML=`<header><h1>Rules</h1><p>Panning basi
 <h3>How far to trust this app</h3><ul><li>BLM usually maps a claim to the quarter section, not to its exact stakes. Real edges can differ.</li><li>Some claims can't be mapped at all, and new ones can take up to 90 days to show up.</li><li>USGS gold locations are historical and can be off by several hundred feet.</li><li>A gold record means gold was found there. It doesn't promise any is left.</li></ul>
 <p>Posted stakes and notices on the ground always win over the map.</p>
 <h3>Who to ask</h3><ul class="links"><li><a href="tel:+12083734000">BLM Idaho, claims: (208) 373-4000</a></li><li><a href="tel:+12083340200">Idaho Dept. of Lands, riverbeds: (208) 334-0200</a></li><li><a target="_blank" rel="noopener" href="https://idwr.idaho.gov/streams/">State stream rules and permits</a></li><li><a target="_blank" rel="noopener" href="https://reports.blm.gov/reports/MLRS">BLM claim records</a></li></ul>
-<h3>Where the data comes from</h3><p>Claims: BLM Mineral and Land Records System, live. Land ownership: BLM Idaho. Wilderness and withdrawals: U.S. Forest Service and BLM. Gold records: USGS Mineral Resources Data System. Stream seasons: Idaho Department of Water Resources. Maps: USGS.</p><p class="note">This app isn't made or endorsed by any government agency.</p></div>`}
+${isNative||standalone()?'':`<h3>Put this on your phone</h3><p>${steps()}</p>`}<h3>Where the data comes from</h3><p>Claims: BLM Mineral and Land Records System, live. Land ownership: BLM Idaho. Wilderness and withdrawals: U.S. Forest Service and BLM. Gold records: USGS Mineral Resources Data System. Stream seasons: Idaho Department of Water Resources. Maps: USGS.</p><p class="note">This app isn't made or endorsed by any government agency.</p></div>`}
 
 /* ---------- map ---------- */
 let map,topo,own,claimLayer,siteLayer,pin,meDot;const opts={claims:true,own:false,sites:true,...ls.get('layers',{})};
@@ -110,11 +117,11 @@ let seq=0;async function drawClaims(){
   claimLayer.clearLayers();const m=new Map();let bad=0,old=0;r.forEach(p=>{if(p.status==='fulfilled'){p.value.cl.forEach(c=>m.set(c.id,c));if(p.value.old)old++}else bad++});
   claimPolys([...m.values()],claimLayer);msg.textContent=bad?'Some claims here didn\'t load. Don\'t rely on blank areas.':old?'Showing saved claims from an earlier check':''}
 function layersPanel(){const e=$('#layers');e.hidden=!e.hidden;e.innerHTML=`<label><input type="checkbox" data-l="claims" ${opts.claims?'checked':''}>Mining claims</label><p class="leg"><i style="background:#c0301c"></i>Placer <i style="background:#7a3f9d"></i>Lode and other</p><label><input type="checkbox" data-l="sites" ${opts.sites?'checked':''}>Gold spots</label><p class="leg"><i class="dot" style="background:${COL.ok}"></i>Open <i class="dot" style="background:${COL.near}"></i>Claim close <i class="dot" style="background:${COL.bad}"></i>Claimed <i class="dot" style="background:${COL.mut}"></i>Other</p><label><input type="checkbox" data-l="own" ${opts.own?'checked':''}>Land ownership</label><p class="leg">Green is National Forest, yellow is BLM, blue is state, white is private.</p>`}
-async function locate(){const C=window.Capacitor,G=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Geolocation;
+async function locate(){const G=geo;
   if(G){try{const p=await G.getCurrentPosition({enableHighAccuracy:true,timeout:20000,maximumAge:15000});return S.me={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy}}
-    catch(e){throw Error(/denied|permission|disabled/i.test(e.message||'')?'Location is off for this app. Turn it on in iPhone Settings.':'Couldn\'t get your location. Try again with a clear view of the sky.')}}
+    catch(e){throw Error(/denied|permission|disabled/i.test(e.message||'')?'Location is off for this app. Turn it on in your phone\'s settings.':'Couldn\'t get your location. Try again with a clear view of the sky.')}}
   return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(Error('Location isn\'t available on this phone.'));
-  navigator.geolocation.getCurrentPosition(p=>{S.me={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy};res(S.me)},e=>rej(Error(e.code===1?'Location is off for this app. Turn it on in iPhone Settings.':'Couldn\'t get your location. Try again with a clear view of the sky.')),{enableHighAccuracy:true,timeout:20000,maximumAge:15000})})}
+  navigator.geolocation.getCurrentPosition(p=>{S.me={la:p.coords.latitude,lo:p.coords.longitude,acc:p.coords.accuracy};res(S.me)},e=>rej(Error(e.code===1?'Location is off for this app. Turn it on in your phone\'s settings.':'Couldn\'t get your location. Try again with a clear view of the sky.')),{enableHighAccuracy:true,timeout:20000,maximumAge:15000})})}
 function showMe(){if(!map)return;if(meDot)meDot.remove();meDot=L.layerGroup([L.circle([S.me.la,S.me.lo],{radius:S.me.acc,color:'#1769d1',weight:1,fillOpacity:.12,interactive:false}),L.circleMarker([S.me.la,S.me.lo],{radius:8,color:'#fff',weight:3,fillColor:'#1769d1',fillOpacity:1,interactive:false})]).addTo(map)}
 function setPin(la,lo){if(!map)return;if(pin)pin.remove();pin=L.circleMarker([la,lo],{radius:11,color:'#10201c',weight:3,fill:false,interactive:false}).addTo(map)}
 
@@ -127,7 +134,7 @@ function checkPoint(la,lo,n){setPin(la,lo);show({n:n||'Dropped pin',sub:`${la.to
 async function show(p,force){
   cur=p;const s=p.site&&byId.get(p.site);
   open(`<h1>${esc(p.n)}</h1><p class="sub">${esc(p.sub)}</p><div id="vd" class="vd unk"><b>Checking live records</b><p>Claims, ownership, closures and stream rules.</p></div><div id="mini"></div>
-  <div class="acts"><a class="primary" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${p.la},${p.lo}">Directions</a><button data-a="save">${isSaved(p)?'Unsave':'Save for offline'}</button></div>
+  <div class="acts"><a class="primary" target="_blank" rel="noopener" href="${isAndroid?'https://www.google.com/maps/dir/?api=1&destination=':'https://maps.apple.com/?daddr='}${p.la},${p.lo}">Directions</a><button data-a="save">${isSaved(p)?'Unsave':'Save for offline'}</button></div>
   <div id="cl"></div><dl>${s?`<dt>Gold record</dt><dd>${nuggets(s.g)} ${s.p?'Past producer':'Recorded find'}${s.y?', '+s.y:''}</dd><dt>Other gold sites within 3 miles</dt><dd>${s.k}</dd>${s.al.length?`<dt>Also recorded here</dt><dd>${s.al.map(esc).join(', ')}</dd>`:''}`:''}<dt>Coordinates</dt><dd><button class="link" data-a="copy">${p.la}, ${p.lo}</button></dd><span id="more"></span></dl>
   ${s?`<p class="foot">The gold score counts past production and how many other placer sites are nearby. <a target="_blank" rel="noopener" href="https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=${s.i}">USGS record</a></p>`:''}`);
   mini=L.map('mini',{zoomControl:false,attributionControl:false,preferCanvas:true,dragging:true,scrollWheelZoom:false}).setView([p.la,p.lo],14);mkTopo().addTo(mini);const cg=L.layerGroup().addTo(mini);
@@ -162,7 +169,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-site],[data-area],[data-saved],[data-a]');if(!b)return;
   if(b.dataset.site)return openSite(byId.get(b.dataset.site));if(b.dataset.area)return openArea(b.dataset.area);
   if(b.dataset.saved)return show({...ls.get('saved',[])[+b.dataset.saved]});
-  const a=b.dataset.a;if(a==='close')closeSheet();if(a==='refresh')refresh(true);if(a==='recheck'&&cur)show(cur,true);if(a==='save'&&cur)toggleSave(cur,b);
+  const a=b.dataset.a;if(a==='close')closeSheet();if(a==='refresh')refresh(true);if(a==='noinst'){ls.set('noinst',true);vBest()}if(a==='install'&&deferred){deferred.prompt();deferred=null}if(a==='recheck'&&cur)show(cur,true);if(a==='save'&&cur)toggleSave(cur,b);
   if(a==='copy'&&cur)(navigator.clipboard?navigator.clipboard.writeText(cur.la+', '+cur.lo):Promise.reject()).then(()=>toast('Coordinates copied'),()=>toast('Couldn\'t copy'));
   if(a==='areamap'){const x=AREAS.find(q=>q.id===b.dataset.id);go('map');map.setView([x.a,x.o],11)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f-county'){S.county=t.value;t.blur();vOpen()}
@@ -173,8 +180,10 @@ $('#b-layers').onclick=layersPanel;
 $('#b-loc').onclick=()=>locate().then(m=>{showMe();map.setView([m.la,m.lo],14)}).catch(e=>toast(e.message));
 $('#b-check').onclick=async()=>{const b=$('#b-check');b.disabled=true;b.textContent='Finding you';try{const m=await locate();showMe();map.setView([m.la,m.lo],15);checkPoint(m.la,m.lo,'Where you are now')}catch(e){toast(e.message)}b.disabled=false;b.textContent='Am I on a claim?'};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.checked>BLM.FRESH)refresh()});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(S.tab==='best')keep('#v-best',vBest)});
+window.addEventListener('appinstalled',()=>{deferred=null;ls.set('noinst',true);if(S.tab==='best')vBest();toast('Installed on your Home Screen')});
 window.addEventListener('online',()=>{if(S.fails||!S.checked)refresh()});
 go('best');refresh();
-if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!isNative)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__S=S;
 })();

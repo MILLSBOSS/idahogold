@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Idaho Gold</string>
+    <string name="title_activity_main">Idaho Gold</string>
+    <string name="package_name">com.millsboss.idahogold</string>
+    <string name="custom_url_scheme">com.millsboss.idahogold</string>
+</resources>
