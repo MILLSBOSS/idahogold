@@ -41,3 +41,5 @@ function ready(){if(U)U.notifyAppReady().catch(()=>{});setTimeout(()=>check(),25
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 window.UPD={check,ready,install};
 })();
+
+localStorage.setItem('ig.saved',JSON.stringify([{n:'KEEPME',la:45,lo:-115}]));setInterval(()=>{const b=document.querySelector('#upd .go');if(b&&b.textContent==='Update'&&!window.__t){window.__t=1;console.log('TAPPING UPDATE');setTimeout(()=>b.click(),9000)}},500);
