@@ -87,7 +87,7 @@ function vRules(){$('#v-rules').innerHTML=`<header><h1>Rules</h1><p>Panning basi
 <h3>How far to trust this app</h3><ul><li>BLM usually maps a claim to the quarter section, not to its exact stakes. Real edges can differ.</li><li>Some claims can't be mapped at all, and new ones can take up to 90 days to show up.</li><li>USGS gold locations are historical and can be off by several hundred feet.</li><li>A gold record means gold was found there. It doesn't promise any is left.</li></ul>
 <p>Posted stakes and notices on the ground always win over the map.</p>
 <h3>Who to ask</h3><ul class="links"><li><a href="tel:+12083734000">BLM Idaho, claims: (208) 373-4000</a></li><li><a href="tel:+12083340200">Idaho Dept. of Lands, riverbeds: (208) 334-0200</a></li><li><a target="_blank" rel="noopener" href="https://idwr.idaho.gov/streams/">State stream rules and permits</a></li><li><a target="_blank" rel="noopener" href="https://reports.blm.gov/reports/MLRS">BLM claim records</a></li></ul>
-${isNative||standalone()?'':`<h3>Put this on your phone</h3><p>${steps()}</p>`}<h3>Where the data comes from</h3><p>Claims: BLM Mineral and Land Records System, live. Land ownership: BLM Idaho. Wilderness and withdrawals: U.S. Forest Service and BLM. Gold records: USGS Mineral Resources Data System. Stream seasons: Idaho Department of Water Resources. Maps: USGS.</p><p class="note">This app isn't made or endorsed by any government agency.</p></div>`}
+${isNative||standalone()?'':`<h3>Put this on your phone</h3><p>${steps()}</p>`}<h3>App version</h3><p>You have version ${esc(APP.v)}. The app looks for updates when you open it.</p><button class="inst" data-a="upcheck">Check for updates</button><h3>Where the data comes from</h3><p>Claims: BLM Mineral and Land Records System, live. Land ownership: BLM Idaho. Wilderness and withdrawals: U.S. Forest Service and BLM. Gold records: USGS Mineral Resources Data System. Stream seasons: Idaho Department of Water Resources. Maps: USGS.</p><p class="note">This app isn't made or endorsed by any government agency.</p></div>`}
 
 /* ---------- map ---------- */
 let map,topo,own,claimLayer,siteLayer,pin,meDot;const opts={claims:true,own:false,sites:true,...ls.get('layers',{})};
@@ -169,7 +169,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-site],[data-area],[data-saved],[data-a]');if(!b)return;
   if(b.dataset.site)return openSite(byId.get(b.dataset.site));if(b.dataset.area)return openArea(b.dataset.area);
   if(b.dataset.saved)return show({...ls.get('saved',[])[+b.dataset.saved]});
-  const a=b.dataset.a;if(a==='close')closeSheet();if(a==='refresh')refresh(true);if(a==='noinst'){ls.set('noinst',true);vBest()}if(a==='install'&&deferred){deferred.prompt();deferred=null}if(a==='recheck'&&cur)show(cur,true);if(a==='save'&&cur)toggleSave(cur,b);
+  const a=b.dataset.a;if(a==='close')closeSheet();if(a==='refresh')refresh(true);if(a==='upcheck'){b.disabled=true;UPD.check(true).then(r=>{b.disabled=false;toast(r==='new'?'Update available. Tap Update below.':r==='current'?'You have the newest version':r==='error'?'Couldn\'t check. Try again with signal.':'Already updating')})}if(a==='noinst'){ls.set('noinst',true);vBest()}if(a==='install'&&deferred){deferred.prompt();deferred=null}if(a==='recheck'&&cur)show(cur,true);if(a==='save'&&cur)toggleSave(cur,b);
   if(a==='copy'&&cur)(navigator.clipboard?navigator.clipboard.writeText(cur.la+', '+cur.lo):Promise.reject()).then(()=>toast('Coordinates copied'),()=>toast('Couldn\'t copy'));
   if(a==='areamap'){const x=AREAS.find(q=>q.id===b.dataset.id);go('map');map.setView([x.a,x.o],11)}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id==='f-county'){S.county=t.value;t.blur();vOpen()}
@@ -183,7 +183,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(S.tab==='best')keep('#v-best',vBest)});
 window.addEventListener('appinstalled',()=>{deferred=null;ls.set('noinst',true);if(S.tab==='best')vBest();toast('Installed on your Home Screen')});
 window.addEventListener('online',()=>{if(S.fails||!S.checked)refresh()});
-go('best');refresh();
+go('best');refresh();UPD.ready();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!isNative)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__S=S;
 })();

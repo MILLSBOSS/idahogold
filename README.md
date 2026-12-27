@@ -78,6 +78,14 @@ One-time setup:
 After about 15–30 minutes the build appears in **TestFlight** in App Store Connect.
 Install Apple's **TestFlight** app on your iPhone to use it, or submit it for App Store review from App Store Connect.
 
+## 🔄 Updates
+
+When a new version comes out, the app shows an **Update available** bar the next time it's opened. Tap **Update** and it downloads, checks and switches to the new version. Saved spots stay. **Rules → Check for updates** looks right away. If a new version fails to start, the app goes back to the one before it.
+
+A few changes, like adding a new phone permission, need a new `.ipa` or `.apk`. The app says so and links to it. Versions before 1.2.0 can't update themselves.
+
+**To release an update:** raise `"v"` in `docs/version.js`, change `"notes"` to say what's new, and push to `main`. If the change touches `ios/`, `android/`, Capacitor or its plugins, raise `"native"` too.
+
 ## How it stays current
 
 The app holds the historical gold locations. Claims are never built in. It asks BLM's Mineral and Land Records System for current claims when it opens (saved answers are reused for 12 hours), when you tap **Refresh**, and when you open a spot.

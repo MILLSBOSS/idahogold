@@ -1,1 +1,16 @@
-{"appId":"com.millsboss.idahogold","appName":"Idaho Gold","webDir":"docs","backgroundColor":"#e9efec"}
+{
+  "appId": "com.millsboss.idahogold",
+  "appName": "Idaho Gold",
+  "webDir": "docs",
+  "backgroundColor": "#e9efec",
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "resetWhenUpdate": true,
+      "appReadyTimeout": 15000
+    }
+  }
+}
